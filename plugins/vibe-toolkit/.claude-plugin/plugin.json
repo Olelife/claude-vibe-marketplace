@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
   "name": "vibe-toolkit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Toolkit central de Olé Life para vibecoding: comandos, skills auto-invocados, hooks de seguridad, el agente vibe-reviewer y los guardrails compartidos. Mantené esta versión en lockstep con el tag git (release = bump version + mover tag v1).",
   "author": {
     "name": "Olé Life — Plataforma de Vibecoding",
