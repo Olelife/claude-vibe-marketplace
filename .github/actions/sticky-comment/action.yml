@@ -1,0 +1,129 @@
+name: "Sticky comment para guardrails"
+description: "Crea, actualiza o auto-resolve un PR comment identificado por un marker HTML invisible. Diseñado para los checks de scripts/guardrails/*."
+
+inputs:
+  marker:
+    description: "Identificador del comment (ej. vibe-vtv). Se serializa como <!-- ${marker} -->."
+    required: true
+  status:
+    description: "Resultado del step que generó el report. 'success' | 'failure' | 'skipped'."
+    required: true
+  severity:
+    description: "'hard' | 'soft'. Define si la falla es bloqueante o warning."
+    required: true
+  label:
+    description: "Nombre humano del check (ej. 'VTV gate')."
+    required: true
+  report-file:
+    description: "Path al .check-report.json escrito por el script."
+    required: false
+    default: ".check-report.json"
+
+runs:
+  using: composite
+  steps:
+    - name: Find, post or update sticky comment
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const marker = `<!-- ${{ inputs.marker }} -->`;
+          const status = `${{ inputs.status }}`;
+          const severity = `${{ inputs.severity }}`;
+          const label = `${{ inputs.label }}`;
+          const reportPath = `${{ inputs.report-file }}`;
+
+          if (!context.payload.pull_request) {
+            core.info('No PR en contexto — no posteo comment.');
+            return;
+          }
+
+          const pr = context.payload.pull_request.number;
+
+          // Leemos el report si existe.
+          let report = null;
+          if (fs.existsSync(reportPath)) {
+            try {
+              report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+            } catch (e) {
+              core.warning(`No pude parsear ${reportPath}: ${e.message}`);
+            }
+          }
+
+          // Determinamos el body del comment según resultado.
+          let body;
+          let shouldMinimize = false;
+
+          if (status === 'success') {
+            // El check pasó. Si había un comment anterior fallado, lo
+            // reescribimos a verde corto y lo colapsamos.
+            body = `${marker}\n\n✅ **${label}** · OK en push actual.\n\n<sub>Generado por \`scripts/guardrails/\`. Se actualiza con cada push.</sub>`;
+            shouldMinimize = true;
+          } else if (status === 'skipped') {
+            // No corrió — no posteamos nada nuevo.
+            core.info('Step skipped — no posteo.');
+            return;
+          } else {
+            // status === 'failure' (incluye soft fails marcados como failure
+            // pre-continue-on-error, y hard fails).
+            const human = report?.humanMessage ??
+              `### ❌ ${label}\n\nEl check falló pero no se encontró \`.check-report.json\`. Mirá los logs del job.`;
+            body = `${marker}\n\n${human}`;
+            shouldMinimize = false;
+          }
+
+          // Buscamos comment existente con el marker.
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: pr,
+            per_page: 100,
+          });
+
+          const existing = comments.find(c => c.body && c.body.includes(marker));
+
+          let commentNodeId = null;
+
+          if (existing) {
+            const updated = await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: existing.id,
+              body,
+            });
+            commentNodeId = updated.data.node_id;
+            core.info(`Comment actualizado: ${existing.id}`);
+          } else if (status !== 'success') {
+            // Solo creamos comment nuevo si hay falla — no contaminamos
+            // PRs limpios con un comment verde por cada check.
+            const created = await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr,
+              body,
+            });
+            commentNodeId = created.data.node_id;
+            core.info(`Comment creado: ${created.data.id}`);
+          } else {
+            // success pero no había comment antes — no posteamos nada.
+            core.info('Check OK y sin comment previo — no posteo.');
+            return;
+          }
+
+          // Si pasó y antes estaba fallado, colapsamos el comment.
+          // GraphQL: minimizeComment con classifier RESOLVED.
+          if (shouldMinimize && commentNodeId) {
+            try {
+              await github.graphql(
+                `mutation($id: ID!) {
+                  minimizeComment(input: { subjectId: $id, classifier: RESOLVED }) {
+                    minimizedComment { isMinimized }
+                  }
+                }`,
+                { id: commentNodeId },
+              );
+              core.info('Comment colapsado (auto-resolve).');
+            } catch (e) {
+              core.warning(`No pude colapsar el comment: ${e.message}`);
+            }
+          }

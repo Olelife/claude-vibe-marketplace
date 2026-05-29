@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "vibe-toolkit",
+  "version": "1.0.0",
+  "description": "Toolkit central de Olé Life para vibecoding: comandos, skills auto-invocados, hooks de seguridad, el agente vibe-reviewer y los guardrails compartidos. Mantené esta versión en lockstep con el tag git (release = bump version + mover tag v1).",
+  "author": {
+    "name": "Olé Life — Plataforma de Vibecoding",
+    "email": "pablo@olelife.com"
+  },
+  "homepage": "https://github.com/Olelife/claude-vibe-marketplace",
+  "repository": "https://github.com/Olelife/claude-vibe-marketplace",
+  "keywords": ["olelife", "vibecoding", "nextjs", "supabase", "guardrails", "vtv"]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "claude-vibe-marketplace",
+  "owner": {
+    "name": "Olé Life — Plataforma de Vibecoding",
+    "email": "pablo@olelife.com"
+  },
+  "metadata": {
+    "description": "Marketplace interno de Olé Life para vibecodear con Claude Code de forma segura. Distribuye el toolkit central (comandos, skills, hooks, guardrails y reglas) a todas las apps de la organización."
+  },
+  "plugins": [
+    {
+      "name": "vibe-toolkit",
+      "source": "./plugins/vibe-toolkit",
+      "description": "Toolkit central de Olé Life para apps vibecodeadas: comandos (setup, deploy, vtv, add-page, add-component, enable-supabase), skills auto-invocados (reglas, datos sensibles, accesos), hooks de seguridad, el agente vibe-reviewer y los guardrails compartidos.",
+      "category": "internal-tools",
+      "tags": ["olelife", "vibecoding", "guardrails", "vtv"]
+    }
+  ]
+}
