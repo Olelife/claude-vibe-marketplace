@@ -4,21 +4,18 @@ name: guardrails-reusable
 # app creada desde ole-vibe-starter. Corre los 6 guardrails centrales contra el
 # repo de la app (el "caller") y postea sticky-comments en los PRs.
 #
+# Los scripts NO se clonan vía git (eso falla con repos privados por el token):
+# se descargan bundleados con la composite action run-guardrails, usando el
+# mecanismo de Actions (que respeta el setting "Access: organization" de este repo).
+# Por eso NO hace falta token ni secret.
+#
 # La app lo llama así:
 #   jobs:
 #     guardrails:
 #       uses: Olelife/claude-vibe-marketplace/.github/workflows/guardrails.reusable.yml@v1
-#       secrets: inherit
 
 on:
-  workflow_call:
-    secrets:
-      VIBE_CENTRAL_READ_TOKEN:
-        description: >-
-          Token opcional con permiso de LECTURA sobre Olelife/claude-vibe-marketplace.
-          Solo hace falta si el GITHUB_TOKEN de la app no puede leer este repo privado
-          (depende del setting de Actions a nivel org). Si no se setea, se usa github.token.
-        required: false
+  workflow_call: {}
 
 concurrency:
   group: guardrails-${{ github.workflow }}-${{ github.ref }}
@@ -43,35 +40,20 @@ jobs:
           - { id: deps,      label: "Dependencias",     severity: soft, script: check-allowed-deps }
           - { id: access,    label: "Reglas de acceso", severity: soft, script: check-access-rules }
     steps:
-      # 1. El código de la app (el caller) → en la raíz del workspace.
+      # El código de la app (el caller) → en la raíz del workspace.
       - name: Checkout app
         uses: actions/checkout@v4
 
-      # 2. Los scripts centrales, fijados al MISMO tag que este workflow (v1)
-      #    → en ./.vibe-central. (Al cortar v2, cambiar 'ref: v1' por 'ref: v2'.)
-      - name: Checkout guardrails centrales
-        uses: actions/checkout@v4
-        with:
-          repository: Olelife/claude-vibe-marketplace
-          ref: v1
-          path: .vibe-central
-          token: ${{ secrets.VIBE_CENTRAL_READ_TOKEN || github.token }}
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      # 3. Corre el check (Node puro, sin deps) leyendo los archivos de la app
-      #    vía --repo-dir; escribe .check-report.json en la raíz del workspace.
+      # Corre el check vía la composite action central (trae los scripts consigo).
       - name: Run check
         id: check
         continue-on-error: ${{ matrix.check.severity == 'soft' }}
-        run: >-
-          node .vibe-central/plugins/vibe-toolkit/guardrails/${{ matrix.check.script }}.mjs
-          --format=github
-          --repo-dir="$GITHUB_WORKSPACE"
+        uses: Olelife/claude-vibe-marketplace/.github/actions/run-guardrails@v1
+        with:
+          script: ${{ matrix.check.script }}
+          repo-dir: ${{ github.workspace }}
 
-      # 4. Sticky comment en el PR (acción central, referenciada por path completo).
+      # Sticky comment en el PR (acción central, referenciada por path completo).
       - name: Sticky comment
         if: always() && github.event_name == 'pull_request'
         uses: Olelife/claude-vibe-marketplace/.github/actions/sticky-comment@v1

@@ -1,0 +1,30 @@
+name: "Run guardrail check"
+description: >-
+  Corre un guardrail check de vibe-toolkit contra el repo de la app. Los scripts
+  vienen bundleados con esta acción (se descargan junto con el repo central por el
+  mecanismo de Actions), así que NO hace falta checkout del repo central ni token.
+
+inputs:
+  script:
+    description: "Nombre del check sin extensión (ej. check-vtv, check-sensitive-data)."
+    required: true
+  repo-dir:
+    description: "Directorio del repo de la app a chequear."
+    required: false
+    default: ${{ github.workspace }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    # $GITHUB_ACTION_PATH apunta a .../<repo central>/.github/actions/run-guardrails
+    # → subir 3 niveles para llegar a la raíz del repo central, donde está plugins/.
+    - name: Run check
+      shell: bash
+      run: |
+        node "$GITHUB_ACTION_PATH/../../../plugins/vibe-toolkit/guardrails/${{ inputs.script }}.mjs" \
+          --format=github \
+          --repo-dir="${{ inputs.repo-dir }}"
