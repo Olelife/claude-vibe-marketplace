@@ -92,6 +92,38 @@ Si el remote NO es Olelife, dejalo en Draft — el `/vtv` no puede pasar a Build
 
 Todo en orden. Decile al usuario el estado actual del RFC, mostrale el link, y seguí al paso 5.
 
+## 4.5. Proteger la rama `main` (los "dientes" del CI)
+
+Esto hace que **no se pueda mergear a `main` con los chequeos en rojo** — el portón que asegura las reglas del lado de GitHub. Solo aplica a ESTA app (no toca otros repos de Olé).
+
+**Pre-requisito:** el remote ya tiene que estar en `Olelife/*` (paso 2). Si todavía no lo está, salteá este paso y avisá que se hará cuando el repo esté en Olelife.
+
+1. Derivá `<owner>/<repo>` desde `git remote get-url origin`.
+2. Activá la protección exigiendo los 3 checks que bloquean (los `hard`):
+
+   ```bash
+   gh api -X PUT "repos/<owner>/<repo>/branches/main/protection" \
+     -H "Accept: application/vnd.github+json" --input - <<'JSON'
+   {
+     "required_status_checks": {
+       "strict": false,
+       "contexts": ["guardrails / VTV gate", "guardrails / Supabase schema", "guardrails / .env.example"]
+     },
+     "enforce_admins": false,
+     "required_pull_request_reviews": null,
+     "restrictions": null
+   }
+   JSON
+   ```
+
+3. Resultado:
+   - ✅ Si funciona: avisá → "Tu rama `main` quedó protegida: GitHub no deja mergear si VTV, schema de Supabase o .env.example están en rojo."
+   - ⚠️ Si falla por permisos (no sos admin del repo): **NO bloquees el setup.** Avisá → "No pude activar la protección de rama (probablemente no tenés admin en el repo). Pedile a Ingeniería que la active o que te dé admin. Mientras tanto los chequeos igual corren y avisan."
+
+**Notas:**
+- `enforce_admins: false` es a propósito: si algo se traba, un admin puede destrabar. La capa **imposible de saltear** la suma el dueño de la org con un ruleset (cinturón y tiradores); esto ya cubre el 95% de los casos.
+- Solo se exigen los 3 checks `hard`. Los `soft` (datos sensibles, dependencias, accesos) avisan pero no bloquean.
+
 ## 5. Mensaje final
 
 ```
@@ -102,6 +134,7 @@ Estado de tu proyecto:
 - Remote Olelife: <✅ | ⚠️ pendiente — pedile a Ingeniería>
 - Variables de entorno: ✅ .env.local creado
 - RFC: <link> · Status: <Draft | Building | ...>
+- Protección de main: <✅ activada | ⚠️ pendiente (sin admin en el repo)>
 
 Próximos pasos:
 1. Si todavía no instalaste deps: corré `npm install`.
