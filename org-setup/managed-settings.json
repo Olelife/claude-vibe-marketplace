@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "claude-vibe-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "Olelife/claude-vibe-marketplace"
+      }
+    }
+  }
+}
