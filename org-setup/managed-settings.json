@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "extraKnownMarketplaces": {
     "claude-vibe-marketplace": {
       "source": {
@@ -6,5 +7,22 @@
         "repo": "Olelife/claude-vibe-marketplace"
       }
     }
+  },
+  "enabledPlugins": {
+    "vibe-toolkit@claude-vibe-marketplace": true
+  },
+  "autoInstallEnabledPlugins": true,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "command -v jq >/dev/null 2>&1 || exit 0; INPUT=$(cat); PROMPT=$(echo \"$INPUT\" | jq -r '.prompt // \"\"'); REGEX='((voy a|vamos a|quiero|necesito|ayudame a|me ayudás a|podemos|podriamos|tengo que|queremos|necesitamos|tenemos que) (crear|armar|empezar|arrancar|construir|desarrollar|montar|implementar|programar|levantar|setear|prototipar|escribir|codear|generar|iniciar|scaffoldear|scaffoldea))|((voy a hacer|vamos a hacer|quiero hacer|necesito hacer|ayudame a hacer|tengo que hacer|hagamos) (un |una |el |la )?(app|aplicaci|tool|herramienta|script|dashboard|bot|sistema|plataforma|integraci|automatizaci|servicio|prototipo|proyecto|agente|microservicio|backend|frontend|api|repo|mvp|poc|chatbot|web|sitio))|((armemos|creemos|desarrollemos|montemos|construyamos|prototipemos|iniciemos|empecemos|arranquemos|codeemos|scaffoldeemos|scaffoldea|scaffoldear) )|(nuev[oa] (proyecto|app|tool|herramienta|sistema|servicio|automatizaci|prototipo|script|dashboard|bot|agente|integraci|plataforma|api|backend|frontend|repo|aplicaci|microservicio))|((proyecto|app|tool|herramienta|sistema|servicio|prototipo|dashboard|bot|integraci(on|ón)|plataforma|aplicaci(on|ón)|automatizaci(on|ón)|microservicio) nuev[oa])|(desde cero|from scratch)|((create|build|make|start|set ?up|scaffold|bootstrap|spin up) (a |an )?(new )?(project|app|tool|service|system|prototype|repo|dashboard|automation|bot|integration|microservice))'; if echo \"$PROMPT\" | grep -qiE \"$REGEX\"; then jq -n --arg ctx $'GUARDRAIL DE VIBECODING - OLÉ\\n\\nEl prompt del usuario parece iniciar un desarrollo nuevo (proyecto, app, tool, automatización, prototipo).\\n\\nAntes de generar código, seguí este flujo de pausa-y-preguntá:\\n\\n1. Frená y preguntale al usuario: ¿Este proyecto ya tiene un RFC abierto en la VTV (Verificación Técnica de Vibecoding)?\\n\\n2. Si responde NO o no sabe qué es la VTV: explicale brevemente que en Olé los nuevos desarrollos vibecodeados arrancan con un RFC corto, y sugerile correr el comando /vtv (del plugin vibe-toolkit) para arrancarlo. Si NO ve el comando /vtv (el plugin no está instalado en esta sesión), decile que lo instale con: /plugin install vibe-toolkit@claude-vibe-marketplace, o que escriba en #vibecoding. Esperá su confirmación antes de continuar escribiendo código.\\n\\n3. Si responde SÍ: pedile el link o referencia al RFC y alineate con lo que ya esté definido ahí.\\n\\n4. Si aclara que es un cambio menor que no requiere VTV (bugfix, ajuste chico, refactor local) o que conoce el proceso y prefiere saltarlo, respetalo y continuá normal. No insistas con personas que ya saben lo que hacen.\\n\\nEste guardrail existe para dar contexto a quienes recién arrancan con vibecoding. La pausa es para gente nueva, no para frenar al que ya viene iterando.' '{hookSpecificOutput:{hookEventName:\"UserPromptSubmit\",additionalContext:$ctx}}'; fi"
+          }
+        ]
+      }
+    ]
   }
 }

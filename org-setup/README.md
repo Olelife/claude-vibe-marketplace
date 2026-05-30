@@ -1,59 +1,65 @@
 # Setup org-wide de Claude Code — para el Admin
 
-Este archivo le pide al Admin de Claude de Olé que registre el marketplace de vibecoding en **todas** las máquinas, vía **managed settings** (configuración que el usuario no puede sobreescribir).
+Este directorio tiene lo que el **Admin de Claude** y el **Admin de GitHub** de Olé tienen que aplicar **una vez** para que la plataforma de vibecoding funcione en toda la organización.
 
-## Qué hace `managed-settings.json`
+En la práctica es **una sola cosa**: publicar [`managed-settings.json`](./managed-settings.json) en la consola de admin de Claude (sección 1). El repo del marketplace es **público**, así que **no hay que gestionar accesos ni tokens** en GitHub (sección 2).
 
-Registra el marketplace `claude-vibe-marketplace` en el Claude Code de toda la gente de Olé. Con eso, cualquier app vibecodeada encuentra el toolkit central sin que cada persona tenga que agregarlo a mano.
+---
 
-**Es liviano a propósito:** solo registra el marketplace. **No bloquea nada más**, no restringe comandos ni quita libertad. (Ver "Endurecer más adelante" abajo si en el futuro se quiere apretar.)
+## 1. Claude — `managed-settings.json`
 
-## El archivo
+[`managed-settings.json`](./managed-settings.json) hace 3 cosas en el Claude Code de toda la gente de Olé (managed = el usuario no lo puede sobreescribir):
 
-[`managed-settings.json`](./managed-settings.json):
+| Clave | Qué hace |
+|------|----------|
+| `extraKnownMarketplaces` | Registra el marketplace `claude-vibe-marketplace` en todas las máquinas. |
+| `enabledPlugins` | Force-enable de `vibe-toolkit` (el usuario no lo puede desactivar). |
+| `autoInstallEnabledPlugins: true` | Pide que el plugin se **instale solo** si todavía no está. Como el repo es público, no necesita token. |
+| `hooks.UserPromptSubmit` | Guardrail org-wide: si alguien escribe que va a "crear algo nuevo", Claude pausa y pregunta si ya tiene RFC/VTV. Solo actúa ante intención de proyecto nuevo; en cualquier otro prompt es un no-op. |
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-vibe-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "Olelife/claude-vibe-marketplace"
-      }
-    }
-  }
-}
+### Cómo desplegarlo (elegí una)
+- **A — Consola de admin de Claude (recomendada):** publicar estos managed settings desde la consola de administración de la cuenta de Olé. Se aplican a toda la flota.
+- **B — Archivo por máquina (MDM/Jamf):**
+  - macOS: `/Library/Application Support/ClaudeCode/managed-settings.json`
+  - Linux: `/etc/claude-code/managed-settings.json`
+  - Windows: `C:\ProgramData\ClaudeCode\managed-settings.json`
+
+> `autoInstallEnabledPlugins` es relativamente nuevo. Si tu versión de Claude Code lo ignora, no rompe nada — pero conviene **probar en una máquina real** que el plugin efectivamente se instale solo.
+
+---
+
+## 2. GitHub — el repo `claude-vibe-marketplace` es PÚBLICO
+
+**No hay nada que gestionar.** Al ser público, cualquier persona de Olé (y sus máquinas / el CI) puede leer el repo sin permisos ni tokens:
+
+- ✅ `/plugin install` y el auto-install: funcionan **sin auth**.
+- ✅ Auto-update de fondo: funciona **sin token**.
+- ✅ CI de las apps (workflow reusable + composite action): funciona **sin token**.
+- ✅ Nuevos ingresos: acceso automático (es público) — escala sin tocar nada.
+
+> El repo **no contiene secretos** (comandos, skills, hooks, guardrails y docs — tooling genérico). Por eso es seguro tenerlo público. Si algún día se vuelve a privado, habría que reintroducir acceso (org base permission = Read, o un Team con Read) **y** un token (`GITHUB_TOKEN`/`GH_TOKEN`) en cada máquina para el install/auto-update headless.
+
+---
+
+## 3. Verificar que quedó todo
+
+En una máquina de Olé, abrir Claude Code y correr:
 ```
-
-## Cómo desplegarlo (elegí una)
-
-### Opción A — Consola de admin de Claude (recomendada)
-Empujar estos managed settings desde la consola de administración de la cuenta de Olé. Se aplican a toda la flota sin tocar cada máquina.
-
-### Opción B — Archivo por máquina (vía MDM/Jamf)
-Colocar el archivo en la ruta de managed settings según el SO:
-
-| SO | Ruta |
-|----|------|
-| macOS | `/Library/Application Support/ClaudeCode/managed-settings.json` |
-| Linux | `/etc/claude-code/managed-settings.json` |
-| Windows | `C:\ProgramData\ClaudeCode\managed-settings.json` |
-
-## Verificar que quedó aplicado
-
-En cualquier máquina de Olé, abrir Claude Code y correr:
-
+/plugin marketplace list      # debe aparecer claude-vibe-marketplace
+/help                          # deben aparecer los comandos de vibe-toolkit (/setup, /vtv, ...)
 ```
-/plugin marketplace list
-```
+Y probar el hook: escribir *"quiero crear una app nueva"* → Claude debería pausar y preguntar por la VTV.
 
-Tiene que aparecer `claude-vibe-marketplace`. (Acceso al repo privado `Olelife/claude-vibe-marketplace` mediante la cuenta de GitHub de la persona.)
+---
 
-## Endurecer más adelante (opcional, NO ahora)
+## 4. Cómo se actualiza esto a futuro
 
-Si en el futuro se quiere un candado más fuerte, se pueden sumar a este mismo archivo:
+- **El plugin** (comandos, skills, guardrails): se versiona en este repo. Release = bump `plugins/vibe-toolkit/.claude-plugin/plugin.json` + mover el tag `v1`. Las apps lo reciben (no propaga commits sin bump, por el version-pin).
+- **Estos managed settings**: los cambia el Admin de Claude (no se versiona con el plugin). Mantenerlos estables.
 
-- `"strictKnownMarketplaces"`: limitar a que **solo** se permita este marketplace (bloquea agregar otros).
-- `"permissions"` con `"disableBypassPermissionsMode": true`: impedir el modo que saltea todas las protecciones.
+## 5. Endurecer más adelante (opcional)
+Si en el futuro se quiere un candado más fuerte, sumar a `managed-settings.json`:
+- `"strictKnownMarketplaces"`: permitir **solo** este marketplace.
+- `"permissions": { "disableBypassPermissionsMode": true }`: impedir el modo que saltea protecciones.
 
-Hoy se deja **liviano** por decisión de producto: garantizar presencia, sin restringir.
+Hoy se deja **liviano** por decisión de producto: garantizar presencia + nudge de VTV, sin restringir.
