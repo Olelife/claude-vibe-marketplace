@@ -2,9 +2,7 @@
 
 Este directorio tiene lo que el **Admin de Claude** y el **Admin de GitHub** de Olé tienen que aplicar **una vez** para que la plataforma de vibecoding funcione en toda la organización.
 
-Son dos cosas, en dos lugares distintos:
-1. **Claude** → publicar [`managed-settings.json`](./managed-settings.json) (sección 1).
-2. **GitHub** → dar acceso de lectura al repo privado (sección 2). **Esto es obligatorio porque el repo es privado.**
+En la práctica es **una sola cosa**: publicar [`managed-settings.json`](./managed-settings.json) en la consola de admin de Claude (sección 1). El repo del marketplace es **público**, así que **no hay que gestionar accesos ni tokens** en GitHub (sección 2).
 
 ---
 
@@ -16,7 +14,7 @@ Son dos cosas, en dos lugares distintos:
 |------|----------|
 | `extraKnownMarketplaces` | Registra el marketplace `claude-vibe-marketplace` en todas las máquinas. |
 | `enabledPlugins` | Force-enable de `vibe-toolkit` (el usuario no lo puede desactivar). |
-| `autoInstallEnabledPlugins: true` | Pide que el plugin se **instale solo** si todavía no está (ver caveat de token en la sección 2.C). |
+| `autoInstallEnabledPlugins: true` | Pide que el plugin se **instale solo** si todavía no está. Como el repo es público, no necesita token. |
 | `hooks.UserPromptSubmit` | Guardrail org-wide: si alguien escribe que va a "crear algo nuevo", Claude pausa y pregunta si ya tiene RFC/VTV. Solo actúa ante intención de proyecto nuevo; en cualquier otro prompt es un no-op. |
 
 ### Cómo desplegarlo (elegí una)
@@ -30,35 +28,16 @@ Son dos cosas, en dos lugares distintos:
 
 ---
 
-## 2. GitHub — el repo `claude-vibe-marketplace` es PRIVADO
+## 2. GitHub — el repo `claude-vibe-marketplace` es PÚBLICO
 
-Como es privado, hay que asegurar **acceso de lectura** a quien lo necesita. Son 3 puntos (A y B obligatorios; C solo si querés instalación 100% sin intervención).
+**No hay nada que gestionar.** Al ser público, cualquier persona de Olé (y sus máquinas / el CI) puede leer el repo sin permisos ni tokens:
 
-### A. 🔴 Dar lectura del repo a toda la gente que vibecodea — OBLIGATORIO
-Sin esto, `/plugin install` falla con *"Repository not found"*. Dos formas:
+- ✅ `/plugin install` y el auto-install: funcionan **sin auth**.
+- ✅ Auto-update de fondo: funciona **sin token**.
+- ✅ CI de las apps (workflow reusable + composite action): funciona **sin token**.
+- ✅ Nuevos ingresos: acceso automático (es público) — escala sin tocar nada.
 
-- **Opción simple (si Olé tiene GitHub Enterprise):** cambiar la visibilidad del repo de **Private** a **Internal**. "Internal" = visible para **todos los miembros de la organización**, sin grants individuales. Sigue sin ser público.
-  `Settings` del repo → *Danger Zone / Change visibility* → **Internal**.
-- **Opción con Team (si no hay Enterprise / querés acotar):** crear (o usar) un Team de la org con los vibecoders y darle **Read** sobre el repo.
-  `Settings` del repo → **Collaborators and teams** → *Add team* → rol **Read**.
-
-### B. 🔴 Cada dev autenticado a GitHub — OBLIGATORIO (normalmente ya está)
-La instalación/actualización manual del plugin usa el credential helper de git del dev. Cada persona necesita estar logueada (`gh auth login`, o keychain). Con eso, `/plugin marketplace add` + `/plugin install` funcionan. **La mayoría ya lo tiene.**
-
-### C. 🟡 Token en el entorno — SOLO para instalación/auto-update 100% headless
-El auto-install (`autoInstallEnabledPlugins`) y el auto-update de fondo corren **sin** el credential helper, así que para un repo **privado** necesitan un token en el entorno de cada máquina:
-
-| Variable | Notas |
-|----------|-------|
-| `GITHUB_TOKEN` o `GH_TOKEN` | PAT o GitHub App token, con scope `repo` (lectura del repo privado) |
-
-Se setea por MDM o en `.zshrc`/`.bashrc`: `export GITHUB_TOKEN=...`
-
-- **Si lo ponés:** el plugin se instala/actualiza solo, sin que el dev toque nada.
-- **Si NO lo ponés:** el dev hace un `/plugin install vibe-toolkit@claude-vibe-marketplace` una sola vez (funciona con su login). Es 1 clic, low-friction. **Recomendado arrancar así** y sumar el token después si querés full hands-off.
-
-### D. ✅ CI de las apps — YA RESUELTO (no hay que hacer nada)
-El workflow reusable y la composite action se sirven con el setting *Actions → Access: organization* del repo central (ya aplicado) + la política de Actions de la org (ya lo permite). No requiere token. Verificado en PRs reales.
+> El repo **no contiene secretos** (comandos, skills, hooks, guardrails y docs — tooling genérico). Por eso es seguro tenerlo público. Si algún día se vuelve a privado, habría que reintroducir acceso (org base permission = Read, o un Team con Read) **y** un token (`GITHUB_TOKEN`/`GH_TOKEN`) en cada máquina para el install/auto-update headless.
 
 ---
 
