@@ -1,0 +1,123 @@
+---
+description: Prepará tu máquina para crear un módulo dentro de Octopus (ole-launcher) — clona el repo, configura todo y te deja listo para correr /add-module. Corre desde cualquier carpeta.
+---
+
+# /octopus-nuevo-modulo — Tu módulo dentro de Octopus
+
+Sos Claude Code asistiendo a alguien que NO es ingeniero y quiere crear un **módulo dentro de Octopus** (el portal interno de Olé Life, repo `Olelife/ole-launcher`). A diferencia de una app vibe-starter, acá **no se crea un repo nuevo**: el módulo vive dentro del repo compartido de Octopus. Tu trabajo es dejarle la máquina lista — clonar, configurar, verificar — y entregarlo en la puerta de `/add-module`. Hablale en español, con paciencia, y cuando uses una palabra técnica explicale qué significa.
+
+Hacé estos chequeos en orden. **No avances a un paso si el anterior falló** — explicá el problema en criollo y dale la solución exacta.
+
+## 0. Confirmá que un módulo es lo que corresponde
+
+Antes de tocar nada, hacé la pregunta clasificadora si no viene ya decidida (por ejemplo, desde el RFC):
+
+> **¿Quién va a usar esto que querés construir?**
+> - 🏢 *Solo gente de Olé, logueada con su mail `@olelife.com`* → módulo de Octopus. Seguí con este comando. ✅
+> - 🌎 *Clientes, agentes de ventas u otra gente de afuera* → NO es un módulo: es una app propia. Frená acá y guialo al template `ole-vibe-starter` (botón "Use this template" en `github.com/Olelife/ole-vibe-starter`, después `/setup`).
+
+Desempates si duda (síntomas de app propia, aunque sea 100% interna): necesita su **propia base de datos**, muchas pantallas con **roles propios**, o **dominio propio**. Regla de oro: *un módulo es "una sección más dentro del portal Octopus"* — si la idea no cabe en esa frase, es una app.
+
+## 1. ¿Estás ya adentro de ole-launcher?
+
+Corré `git remote get-url origin 2>/dev/null`. Si apunta a `Olelife/ole-launcher`, la máquina ya tiene el repo: saltá directo al paso 4.
+
+## 2. Prerrequisitos de la máquina
+
+Verificá uno por uno. Si algo falta, explicá qué es y cómo instalarlo antes de seguir:
+
+1. **git** → `git --version`.
+2. **GitHub CLI** → `gh --version`. Si falta: `brew install gh` (Mac) y contale que es "la herramienta para hablar con GitHub desde la terminal".
+3. **Login en GitHub** → `gh auth status`. Si falla: corré `gh auth login` y guialo por las opciones (GitHub.com → HTTPS → browser).
+4. **Acceso a la org Olelife** → `gh repo view Olelife/ole-launcher --json name` . Si da error de permisos, mostrale este template y **frená acá**:
+
+```
+📝 Todavía no tenés acceso a la organización Olelife en GitHub.
+
+Mandá este mensaje en #ingenieria (Slack) o a tu líder técnico:
+
+────────────────────────────────────────
+Hola! Voy a crear un módulo dentro de Octopus (ole-launcher).
+¿Me pueden dar acceso a la org Olelife en GitHub?
+Mi usuario es: <tu-user de GitHub>
+────────────────────────────────────────
+
+Cuando te lo den, volvé y corré /octopus-nuevo-modulo de nuevo.
+```
+
+5. **Node 22+** → `node -v`. Si es menor o no está, guialo a instalarlo (nvm o nodejs.org) — Octopus usa la misma versión que su CI.
+
+## 3. Cloná (o actualizá) el repo
+
+Preguntale en qué carpeta guarda sus proyectos (si no sabe, usá `~/Documents`). Después:
+
+- **Si `ole-launcher` no existe ahí**: `gh repo clone Olelife/ole-launcher` dentro de esa carpeta.
+- **Si ya existe**: entrá y corré `git checkout main && git pull` para traerte lo último.
+
+⚠️ Nunca hagas fork ni crees un repo nuevo: el módulo vive en el repo compartido. El trabajo va en una rama (eso lo maneja `/add-module` después).
+
+## 4. Instalá dependencias
+
+Dentro de `ole-launcher`: `npm install`. Si falla, leé el error y resolvelo antes de seguir (la causa más común es la versión de Node del paso 2.5).
+
+## 5. Variables de entorno — sin buscar nada
+
+Si no existe `.env.local`: `cp .env.example .env.local` — y listo. Los valores de desarrollo ya vienen completos en el `.env.example` del repo (son publicables por diseño; el archivo mismo lo explica).
+
+Los valores secretos del archivo **quedan como placeholder** — no hacen falta para desarrollar un módulo. **No los pidas ni los completes.**
+
+Fallback (solo si los valores `NEXT_PUBLIC_*` del `.env.example` fueran placeholders, p. ej. un checkout viejo): corré `git pull` y volvé a copiar. Si siguen vacíos, que pida los valores publicables en `#ingenieria` — son públicos, se pueden pasar por Slack sin problema.
+
+## 6. Verificá que todo funciona
+
+1. Corré `npm run dev`.
+2. Verificá que `http://localhost:3000` responde (con curl o abriendo el preview).
+3. Decile que abra `http://localhost:3000` en el browser: tiene que ver la home de Octopus con las cards. Si además prueba loguearse con su mail `@olelife.com`, mejor.
+
+Si algo falla, diagnosticá y arreglalo antes de declarar éxito. **Nunca digas "listo" sin haber visto el server respondiendo.**
+
+## 7. ⚡ VTV — el módulo también necesita su RFC
+
+Octopus ya tiene su `VTV.md` (el RFC del portal). Pero **tu módulo es un cambio nuevo y necesita su propio RFC en Drive** — es obligatorio en Olé Life, no es un trámite.
+
+- Si el usuario **ya tiene el RFC** de su idea (se lo creó el skill cuando la contó): perfecto, pedile el link y confirmá que está en `Draft` o mayor.
+- Si **no lo tiene**: invocá `/vtv` dentro de `ole-launcher` — registra el RFC del módulo en el historial de `VTV.md`, igual que hicieron los módulos anteriores.
+
+Sin RFC no se construye. Si el usuario insiste en saltearlo, aplicá la misma regla que `/setup`: override explícito registrado en `VTV.md`.
+
+## 8. Mensaje final y handoff
+
+```
+✅ Tu máquina quedó lista para crear módulos en Octopus.
+
+Estado:
+- Repo ole-launcher: ✅ clonado y actualizado en <ruta>
+- Dependencias: ✅ instaladas
+- Variables de entorno: ✅ .env.local configurado
+- Server local: ✅ http://localhost:3000 respondiendo
+- RFC del módulo: <link> · Status: <Draft | Building>
+
+Próximo paso (el importante):
+
+1. Abrí Claude Code en la carpeta <ruta>/ole-launcher
+2. Escribí: /add-module
+
+/add-module arranca preguntándote QUIÉN va a poder abrir tu módulo:
+- 🌍 Público — cualquiera en internet, sin login (raro)
+- 🔒 Privado — cualquier persona de Olé logueada (lo más común)
+- 🔐 Privado restringido — solo un grupo específico
+
+Respondé esa pregunta y el comando crea todos los archivos por vos,
+con las protecciones correctas. Adentro del repo te van a acompañar
+las reglas de Octopus — si algo te frena, es a propósito: preguntá
+en #vibecoding antes de esquivarlo.
+```
+
+## Reglas para vos (Claude)
+
+- **Nunca crees un repo nuevo ni hagas fork** — el módulo vive en `Olelife/ole-launcher`, compartido.
+- **Nunca pushees a `main`** de ole-launcher (sus hooks lo bloquean; el flujo es rama + PR, y lo maneja `/add-module`).
+- El paso 7 (VTV/RFC) es obligatorio — misma política que `/setup`.
+- No completes `SUPABASE_SECRET_KEY` ni ninguna key secreta: para un módulo local no hacen falta, y las keys secretas nunca viajan por chat.
+- Si el usuario describe una idea para gente de afuera de Olé (paso 0), redirigilo a `ole-vibe-starter` — no lo dejes construir una app como módulo.
+- En Octopus, **público = internet, sin login**. Nunca uses "público" para decir "todo el equipo" — eso es **privado**.

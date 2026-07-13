@@ -12,6 +12,23 @@ Hacé estos chequeos en orden. No salteás pasos. Después de cada uno, contale 
 
 Si es la primera vez en esta sesión, mostrale el bloque de bienvenida que vive al inicio de `AGENTS.md`.
 
+## 0.5. ¿Seguro que va acá? (app propia vs módulo de Octopus)
+
+Si el usuario ya te contó (o te cuenta) qué quiere construir y es **una herramienta solo para gente de Olé** (dashboard interno, tracker, generador, reporte…), frenalo con cariño antes de seguir:
+
+```
+Ojo: por lo que me contás, tu idea es para gente de Olé, no para
+clientes o gente de afuera. Eso normalmente NO es una app nueva —
+es un módulo de Octopus (el portal interno).
+
+Te conviene correr /octopus-nuevo-modulo: te deja todo listo para
+crear tu módulo adentro de Octopus, sin repo nuevo ni deploy propio.
+
+¿Seguimos igual con una app propia, o vamos por el módulo?
+```
+
+Síntomas de que SÍ corresponde app propia (aunque sea interna): base de datos propia, muchas pantallas con roles propios, dominio propio. Si el usuario confirma app propia, seguí con el paso 1 y registrá la decisión en el RFC.
+
 ## 1. ¿La carpeta está versionada con git?
 
 Corré `git rev-parse --is-inside-work-tree`. Si NO es repo:
