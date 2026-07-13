@@ -6,6 +6,16 @@
 
 Es un proyecto base — un "boilerplate" — para que cualquier persona de Olé Life pueda construir su propia app vibecodeada (creada con la ayuda de Claude Code) sin tener que arrancar desde cero ni preocuparse por cosas como login, deploy o seguridad. Ya viene todo armado: vos solo agregás las páginas que tu app necesita.
 
+## ⚠️ Antes que nada: ¿app propia o módulo de Octopus?
+
+Hay dos caminos para vibecodear en Olé, y elegir bien te ahorra días:
+
+> **¿Quién va a usar esto que querés construir?**
+> - 🏢 *Solo gente de Olé, logueada con su mail `@olelife.com`* → probablemente **no necesitás una app nueva**: tu idea es un **módulo de Octopus** (el portal interno, repo `ole-launcher`). No sigas con esta guía — corré **`/octopus-nuevo-modulo`** en cualquier sesión de Claude Code y te deja todo listo.
+> - 🌎 *Clientes, agentes de ventas u otra gente de afuera* → sí, va como **app propia** con vibe-starter. Seguí leyendo. ✅
+
+Desempates si dudás (síntomas de app propia, aunque sea 100% interna): necesita su **propia base de datos**, muchas pantallas con **roles propios**, o **dominio propio**. Regla de oro: *un módulo es "una sección más dentro del portal Octopus"* — si tu idea no cabe en esa frase, es una app.
+
 ## 🔴 Paso 0 — antes de tocar este repo: tu RFC en Drive
 
 Antes de clonar este repo, lo ideal es que ya tengas un **RFC en Google Drive** describiendo tu app. Es el documento de verificación técnica (VTV) que mantiene visible y segura tu app dentro de Olé Life.
