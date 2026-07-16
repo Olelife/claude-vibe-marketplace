@@ -18,6 +18,13 @@ Antes de tocar nada, hacé la pregunta clasificadora si no viene ya decidida (po
 
 Desempates si duda (síntomas de app propia, aunque sea 100% interna): necesita su **propia base de datos**, muchas pantallas con **roles propios**, o **dominio propio**. Regla de oro: *un módulo es "una sección más dentro del portal Octopus"* — si la idea no cabe en esa frase, es una app.
 
+## 0.5. ¿De cero o con una app ya construida?
+
+Preguntale: *"¿Arrancás de cero, o ya tenés una app/prototipo construido que querés meter en Octopus?"*
+
+- **De cero** → seguí los pasos 1 a 8 normalmente.
+- **App existente** → seguí los pasos 1 a 7 igual (preparar la máquina, clonar, verificar), y al llegar al final aplicá el **Modo migración** (sección al pie) en lugar del handoff simple del paso 8.
+
 ## 1. ¿Estás ya adentro de ole-launcher?
 
 Corré `git remote get-url origin 2>/dev/null`. Si apunta a `Olelife/ole-launcher`, la máquina ya tiene el repo: saltá directo al paso 4.
@@ -113,6 +120,20 @@ las reglas de Octopus — si algo te frena, es a propósito: preguntá
 en #vibecoding antes de esquivarlo.
 ```
 
+## Modo migración (app existente → módulo de Octopus)
+
+Pedile la carpeta (o repo) de su app, leela completa, contale en 2 frases qué entendiste que hace, y aplicá estas decisiones **ESTÁNDAR** — ya están pre-acordadas con Plataforma/Ingeniería de Olé. **No frenes a pedir permiso humano en el medio: el checkpoint es el PR final**, que revisa Plataforma antes de mergear.
+
+1. **Clasificá la app**:
+   - HTML/JS/CSS estático (sin servidor propio) → archivos a `public/internal/<slug>.html` (o a la zona pública si es para gente de afuera) + su card.
+   - React/Next → portala como módulo: páginas a `src/app/internal/<slug>/`, componentes a `src/components/<slug>/`, APIs a `src/app/api/internal/<slug>/`.
+2. **Login propio** (magic link, password, lo que sea) → **se elimina**. Octopus ya autentica con Google. Si la app tenía partes para gente de afuera (ej: un formulario de captación), esas van a la zona pública sin login; las pantallas internas van como módulo privado (o restringido, ver punto 3).
+3. **Datos sensibles / PII** → las pantallas que los muestran van como **privado restringido** (`access.ts` con `return false` — ingeniería habilita el gate después). Esos datos nunca en logs, ni en páginas públicas, ni en el bundle del cliente.
+4. **Base de datos / servicios propios** (Supabase propio, Resend, etc.) → **no migres datos**. El servicio sigue donde está, accedido SOLO server-side (API routes). Las env vars van con prefijo del módulo para no chocar con las de Octopus: `<SLUG>_SUPABASE_URL`, `<SLUG>_SUPABASE_SERVICE_ROLE_KEY`, `<SLUG>_RESEND_API_KEY`, etc.
+5. **Secretos — cómo se consiguen**: NO se piden por chat ni a nadie. Ya están en el `.env`/`.env.local` de la app original **en esta misma máquina** — copialos al `.env.local` de ole-launcher (gitignoreado, el hook bloquea commitearlo). En `.env.example` van SOLO los placeholders con un comentario. En el PR, listá las variables que Plataforma debe cargar en Vercel al mergear.
+6. **RFC en Red Zone** → esta migración estándar **cuenta como el enfoque acordado con Engineering**: actualizá el VTV/RFC de la app (check de Red Zone → `[x]` con nota "Migración estándar a Octopus: datos server-side only, gate restringido pendiente de ingeniería"; `Status` → `Building`; el requisito de repo Olelife queda satisfecho porque el código vive en `Olelife/ole-launcher`). Los dientes del proceso quedan intactos: el `access.ts` en `false` hasta que ingeniería lo habilite + la review del PR.
+7. **Ejecución**: rama `feat/module-<slug>`, seguí `.claude/commands/add-module.md` del repo para la estructura, mostrale el resultado andando al usuario en `http://localhost:3000`, corré la VTV, y creá el PR con el resumen de estas decisiones + la lista de env vars para Vercel.
+
 ## Reglas para vos (Claude)
 
 - **Nunca crees un repo nuevo ni hagas fork** — el módulo vive en `Olelife/ole-launcher`, compartido.
@@ -121,3 +142,4 @@ en #vibecoding antes de esquivarlo.
 - No completes `SUPABASE_SECRET_KEY` ni ninguna key secreta: para un módulo local no hacen falta, y las keys secretas nunca viajan por chat.
 - Si el usuario describe una idea para gente de afuera de Olé (paso 0), redirigilo a `ole-vibe-starter` — no lo dejes construir una app como módulo.
 - En Octopus, **público = internet, sin login**. Nunca uses "público" para decir "todo el equipo" — eso es **privado**.
+- En **Modo migración**, no inventes frenos: las decisiones estándar de esa sección ya están acordadas con Plataforma. Aplicalas y dejá que el PR sea el checkpoint. Solo consultá a un humano si la app tiene algo que las decisiones estándar NO cubren (ej: procesa pagos, o se conecta directo a un sistema core de producción).
