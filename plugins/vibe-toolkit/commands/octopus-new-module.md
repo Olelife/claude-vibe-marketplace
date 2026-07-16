@@ -2,7 +2,7 @@
 description: Prepará tu máquina para crear un módulo dentro de Octopus (ole-launcher) — clona el repo, configura todo y te deja listo para correr /add-module. Corre desde cualquier carpeta.
 ---
 
-# /octopus-nuevo-modulo — Tu módulo dentro de Octopus
+# /octopus-new-module — Tu módulo dentro de Octopus
 
 Sos Claude Code asistiendo a alguien que NO es ingeniero y quiere crear un **módulo dentro de Octopus** (el portal interno de Olé Life, repo `Olelife/ole-launcher`). A diferencia de una app vibe-starter, acá **no se crea un repo nuevo**: el módulo vive dentro del repo compartido de Octopus. Tu trabajo es dejarle la máquina lista — clonar, configurar, verificar — y entregarlo en la puerta de `/add-module`. Hablale en español, con paciencia, y cuando uses una palabra técnica explicale qué significa.
 
@@ -49,7 +49,7 @@ Hola! Voy a crear un módulo dentro de Octopus (ole-launcher).
 Mi usuario es: <tu-user de GitHub>
 ────────────────────────────────────────
 
-Cuando te lo den, volvé y corré /octopus-nuevo-modulo de nuevo.
+Cuando te lo den, volvé y corré /octopus-new-module de nuevo.
 ```
 
 5. **Node 22+** → `node -v`. Si es menor o no está, guialo a instalarlo (nvm o nodejs.org) — Octopus usa la misma versión que su CI.

@@ -11,7 +11,7 @@ Es un proyecto base — un "boilerplate" — para que cualquier persona de Olé 
 Hay dos caminos para vibecodear en Olé, y elegir bien te ahorra días:
 
 > **¿Quién va a usar esto que querés construir?**
-> - 🏢 *Solo gente de Olé, logueada con su mail `@olelife.com`* → probablemente **no necesitás una app nueva**: tu idea es un **módulo de Octopus** (el portal interno, repo `ole-launcher`). No sigas con esta guía — corré **`/octopus-nuevo-modulo`** en cualquier sesión de Claude Code y te deja todo listo.
+> - 🏢 *Solo gente de Olé, logueada con su mail `@olelife.com`* → probablemente **no necesitás una app nueva**: tu idea es un **módulo de Octopus** (el portal interno, repo `ole-launcher`). No sigas con esta guía — corré **`/octopus-new-module`** en cualquier sesión de Claude Code y te deja todo listo.
 > - 🌎 *Clientes, agentes de ventas u otra gente de afuera* → sí, va como **app propia** con vibe-starter. Seguí leyendo. ✅
 
 Desempates si dudás (síntomas de app propia, aunque sea 100% interna): necesita su **propia base de datos**, muchas pantallas con **roles propios**, o **dominio propio**. Regla de oro: *un módulo es "una sección más dentro del portal Octopus"* — si tu idea no cabe en esa frase, es una app.

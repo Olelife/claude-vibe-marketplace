@@ -12,7 +12,7 @@
     {
       "name": "vibe-toolkit",
       "source": "./plugins/vibe-toolkit",
-      "description": "Toolkit central de Olé Life para apps vibecodeadas: comandos (setup, deploy, vtv, add-page, add-component, enable-supabase, octopus-nuevo-modulo), skills auto-invocados (reglas, datos sensibles, accesos), hooks de seguridad, el agente vibe-reviewer y los guardrails compartidos.",
+      "description": "Toolkit central de Olé Life para apps vibecodeadas: comandos (setup, deploy, vtv, add-page, add-component, enable-supabase, octopus-new-module), skills auto-invocados (reglas, datos sensibles, accesos), hooks de seguridad, el agente vibe-reviewer y los guardrails compartidos.",
       "category": "internal-tools",
       "tags": ["olelife", "vibecoding", "guardrails", "vtv"]
     }
