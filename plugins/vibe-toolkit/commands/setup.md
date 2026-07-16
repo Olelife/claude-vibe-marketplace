@@ -21,7 +21,7 @@ Ojo: por lo que me contás, tu idea es para gente de Olé, no para
 clientes o gente de afuera. Eso normalmente NO es una app nueva —
 es un módulo de Octopus (el portal interno).
 
-Te conviene correr /octopus-nuevo-modulo: te deja todo listo para
+Te conviene correr /octopus-new-module: te deja todo listo para
 crear tu módulo adentro de Octopus, sin repo nuevo ni deploy propio.
 
 ¿Seguimos igual con una app propia, o vamos por el módulo?
